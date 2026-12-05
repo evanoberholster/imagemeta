@@ -63,7 +63,7 @@ func Decode(r io.ReadSeeker) (exif.Exif, error) {
 		}
 	case imagetype.ImageCRW:
 		return DecodeCRW(r)
-	case imagetype.ImageCR2, imagetype.ImageTiff, imagetype.ImagePanaRAW, imagetype.ImageDNG, imagetype.ImageNEF, imagetype.ImageARW:
+	case imagetype.ImageCR2, imagetype.ImageTiff, imagetype.ImagePanaRAW, imagetype.ImageDNG, imagetype.ImageNEF, imagetype.ImageARW, imagetype.ImageORF:
 		header, headerErr := exif.ScanTiffHeader(rr, it)
 		if headerErr != nil {
 			return exif.Exif{}, headerErr

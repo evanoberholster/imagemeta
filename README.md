@@ -17,7 +17,7 @@ It is built for:
 
 ## Features
 
-- Decode EXIF from JPEG, TIFF, CR2, CR3, DNG, NEF, ARW, RW2, HEIC/HEIF/AVIF, PNG, and CRW
+- Decode EXIF from JPEG, TIFF, CR2, CR3, DNG, NEF, ARW, RW2, ORF, HEIC/HEIF/AVIF, PNG, and CRW
 - Parse XMP sidecars and embedded XMP blocks
 - Read Canon/Nikon/Sony/Panasonic/Apple MakerNotes
 - Extract embedded CR3 previews
@@ -33,7 +33,7 @@ go get github.com/evanoberholster/imagemeta
 ## Supported Formats
 
 - JPEG: `.jpg`, `.jpeg`
-- TIFF + TIFF-based RAW: `.tif`, `.tiff`, `.cr2`, `.dng`, `.nef`, `.arw`, `.rw2`
+- TIFF + TIFF-based RAW: `.tif`, `.tiff`, `.cr2`, `.dng`, `.nef`, `.arw`, `.rw2`, `.orf`
 - ISO-BMFF family: `.cr3`, `.heic`, `.heif`, `.avif`
 - PNG (EXIF-in-TIFF payload)
 - CIFF/CRW: `.crw`

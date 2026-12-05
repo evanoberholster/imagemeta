@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-High-performance Go library for parsing EXIF metadata from JPEG, HEIC, AVIF, TIFF, DNG, CR2, CR3, CRW, NEF, ARW, RW2, and PNG. Targets parity with ExifTool as the reference implementation. Zero-allocation perceptual image hashing included.
+High-performance Go library for parsing EXIF metadata from JPEG, HEIC, AVIF, TIFF, DNG, CR2, CR3, CRW, NEF, ARW, RW2, ORF, and PNG. Targets parity with ExifTool as the reference implementation. Zero-allocation perceptual image hashing included.
 
 ## Core Principles
 

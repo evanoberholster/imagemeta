@@ -1567,6 +1567,9 @@ var (
 	djvuTypeDJVM         = []byte("DJVM")
 	djvuTypeDJVI         = []byte("DJVI")
 	rw2TiffSignature     = []byte{0x49, 0x49, 0x55, 0x00}
+	orfSignatureLE       = []byte{0x49, 0x49, 0x52, 0x4F} // "IIRO"
+	orfSignatureLEAlt    = []byte{0x49, 0x49, 0x52, 0x53} // "IIRS"
+	orfSignatureBE       = []byte{0x4D, 0x4D, 0x4F, 0x52} // "MMOR"
 	rw2RawSignature      = []byte{0x88, 0xE7, 0x74, 0xD8}
 	jpegSignature        = []byte{0xFF, 0xD8}
 	pngSignature         = []byte{0x89, 0x50, 0x4E, 0x47}
@@ -1860,6 +1863,12 @@ func isDJVU(buf []byte) bool {
 		(hasAt(buf, 12, djvuTypeDJVU) || hasAt(buf, 12, djvuTypeDJVM) || hasAt(buf, 12, djvuTypeDJVI))
 }
 
+// isORF returns true if the first 4 bytes match one of the Olympus ORF
+// headers: TIFF with its own magic number in place of 42.
+func isORF(buf []byte) bool {
+	return hasPrefix(buf, orfSignatureLE) || hasPrefix(buf, orfSignatureLEAlt) || hasPrefix(buf, orfSignatureBE)
+}
+
 // isRW2 returns true if the first 4 bytes match the Panasonic Tiff alternate
 // header and bytes 8 through 12 match the RW2 header
 func isRW2(buf []byte) bool {
@@ -2148,6 +2157,11 @@ func tiffSecondarySubtype(buf []byte) FileType {
 	// RW2 has its own TIFF-like signature.
 	if isRW2(buf) {
 		return ImagePanaRAW
+	}
+
+	// ORF has its own TIFF-like signature, too.
+	if isORF(buf) {
+		return ImageORF
 	}
 
 	if !isTiff(buf) {

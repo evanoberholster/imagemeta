@@ -46,6 +46,10 @@ func ScanTiffHeader(r io.Reader, it imagetype.ImageType) (header meta.ExifHeader
 		}
 
 		byteOrder := utils.BinaryOrder(buf)
+		if byteOrder == utils.UnknownEndian && discarded == 0 {
+			// Olympus ORF: a TIFF header with another magic number.
+			byteOrder = utils.OlympusRawOrder(buf)
+		}
 		if byteOrder == utils.UnknownEndian {
 			// Exif not identified. Move forward by one byte.
 			if buf[1] == 0x49 || buf[1] == 0x4d {
