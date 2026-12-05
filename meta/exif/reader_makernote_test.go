@@ -52,11 +52,12 @@ func TestMakerNoteAccessorsLazyAllocation(t *testing.T) {
 	}
 
 	r.Exif.MakerNote = makernote.Info{}
-	info = r.Exif.MakerNote
-	if got := r.appleMakerNote(); got == nil {
+	apple := r.appleMakerNote()
+	if apple == nil {
 		t.Fatal("appleMakerNote() = nil")
 	}
-	if info.Apple == nil {
+	info = r.Exif.MakerNote
+	if info.Apple != apple {
 		t.Fatal("appleMakerNote() did not allocate Apple maker-note")
 	}
 	if info.Canon != nil || info.Nikon != nil {
@@ -64,11 +65,12 @@ func TestMakerNoteAccessorsLazyAllocation(t *testing.T) {
 	}
 
 	r.Exif.MakerNote = makernote.Info{}
-	info = r.Exif.MakerNote
-	if got := r.nikonMakerNote(); got == nil {
+	nikon := r.nikonMakerNote()
+	if nikon == nil {
 		t.Fatal("nikonMakerNote() = nil")
 	}
-	if info.Nikon == nil {
+	info = r.Exif.MakerNote
+	if info.Nikon != nikon {
 		t.Fatal("nikonMakerNote() did not allocate Nikon maker-note")
 	}
 	if info.Apple != nil || info.Canon != nil {

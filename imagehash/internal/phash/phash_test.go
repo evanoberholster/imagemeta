@@ -17,7 +17,7 @@ import (
 )
 
 func TestGreyPixels(t *testing.T) {
-	f, err := os.Open("../../assets/JPEG.jpg")
+	f, err := os.Open("../../../assets/JPEG.jpg")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +169,7 @@ func BenchmarkDCT2DHash64(b *testing.B) {
 }
 
 func BenchmarkGreyPixels(b *testing.B) {
-	f, err := os.Open("../../assets/JPEG.jpg")
+	f, err := os.Open("../../../assets/JPEG.jpg")
 	if err != nil {
 		b.Fatal(err)
 	}

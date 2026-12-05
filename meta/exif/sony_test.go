@@ -177,7 +177,7 @@ func resolveSonySampleDir(t *testing.T) string {
 			return dir
 		}
 	}
-	t.Fatalf("no Sony sample directory found")
+	t.Skip("no Sony sample directory found; set IMAGEMETA_SONY_IMAGE_DIR or fetch download_samples")
 	return ""
 }
 
