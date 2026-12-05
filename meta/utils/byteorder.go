@@ -16,6 +16,13 @@ const (
 	bigTiffLittleEndianSignature = "II+\000"
 	bigTiffBigEndianSignature    = "MM\000+"
 	tiffSignatureLength          = len(tiffLittleEndianSignature)
+
+	// Olympus ORF is TIFF with its own magic number in place of 42:
+	// "IIRO" in most files, "IIRS" in some, "MMOR" in early big-endian
+	// ones (E-1, E-300).
+	orfLittleEndianSignature    = "IIRO"
+	orfLittleEndianSignatureAlt = "IIRS"
+	orfBigEndianSignature       = "MMOR"
 )
 
 func (bo ByteOrder) String() string {
@@ -89,6 +96,22 @@ func BinaryOrder(buf []byte) ByteOrder {
 	case tiffLittleEndianSignature, bigTiffLittleEndianSignature:
 		return LittleEndian
 	case tiffBigEndianSignature, bigTiffBigEndianSignature:
+		return BigEndian
+	default:
+		return UnknownEndian
+	}
+}
+
+// OlympusRawOrder returns the byte order of an Olympus ORF header, whose
+// magic number differs from TIFF's; UnknownEndian for anything else.
+func OlympusRawOrder(buf []byte) ByteOrder {
+	if len(buf) < tiffSignatureLength {
+		return UnknownEndian
+	}
+	switch string(buf[:tiffSignatureLength]) {
+	case orfLittleEndianSignature, orfLittleEndianSignatureAlt:
+		return LittleEndian
+	case orfBigEndianSignature:
 		return BigEndian
 	default:
 		return UnknownEndian
