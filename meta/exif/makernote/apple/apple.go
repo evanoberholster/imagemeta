@@ -14,8 +14,11 @@ import (
 )
 
 const (
-	// MakerNoteHeaderLength is the fixed Apple prefix length before the IFD tag table.
-	MakerNoteHeaderLength = 26
+	// MakerNoteHeaderLength is the length of the Apple prefix before the
+	// IFD tag table: "Apple iOS\0", a 2-byte version and the byte order
+	// ("MM"). Value offsets are relative to the start of the maker note,
+	// not to the end of this prefix.
+	MakerNoteHeaderLength = 14
 
 	TagAppleMakerNoteVersion           uint16 = 0x0001
 	TagAppleRunTime                    uint16 = 0x0003

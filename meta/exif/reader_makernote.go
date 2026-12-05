@@ -72,7 +72,7 @@ func (r *Reader) readMakerNoteDirectory(parent tag.Entry, child tag.Directory) e
 			tag.MakerNoteIFD,
 			child.Index,
 			parent.ValueOffset+applemk.MakerNoteHeaderLength,
-			parent.ValueOffset+applemk.MakerNoteHeaderLength,
+			parent.ValueOffset,
 		)
 		return r.readDirectory(prefixed, false)
 	default:
