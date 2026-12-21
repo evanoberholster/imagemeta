@@ -2,6 +2,7 @@ package exif
 
 import (
 	"encoding/binary"
+	"io"
 	"math"
 	"math/bits"
 	"strings"
@@ -246,7 +247,42 @@ func (r *Reader) readTagBytes(t tag.Entry, maxBytes uint32) (buf []byte, err err
 
 // seekToTag moves reader state to the location required for parsing.
 func (r *Reader) seekToTag(t tag.Entry) error {
+	if t.ValueOffset < r.po && r.canSeekBack() {
+		return r.seekBack(t.ValueOffset)
+	}
 	return r.discard(int(t.ValueOffset) - int(r.po))
+}
+
+// setSourceBase records where offset r.po is in the source. Call it
+// before the first read, while the buffer is still empty.
+func (r *Reader) setSourceBase() {
+	if r.source == nil {
+		return
+	}
+	pos, err := r.source.Seek(0, io.SeekCurrent)
+	if err != nil {
+		r.source = nil
+		return
+	}
+	r.sourceBase = pos - int64(r.po)
+}
+
+// canSeekBack reports whether an offset behind the reader can still be
+// read. Some writers put an IFD after the data it points to: Sony camera
+// JPEGs store IFD0 at the end of the APP1 payload, after ExifIFD. The
+// limit stops IFD pointers that loop back from repeating forever.
+func (r *Reader) canSeekBack() bool {
+	return r.source != nil && r.ownedReader != nil && r.backwardSeeks < maxBackwardSeeks
+}
+
+func (r *Reader) seekBack(offset uint32) error {
+	if _, err := r.source.Seek(r.sourceBase+int64(offset), io.SeekStart); err != nil {
+		return err
+	}
+	r.ownedReader.Reset(r.source)
+	r.po = offset
+	r.backwardSeeks++
+	return nil
 }
 
 // fastRead reads a bounded byte slice using the optimized buffered path.

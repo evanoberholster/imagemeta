@@ -18,6 +18,7 @@ import (
 
 const (
 	maxTagCount          = 256
+	maxBackwardSeeks     = 32
 	parseProbeReaderSize = 64
 	parseTiffReaderSize  = 4096
 )
@@ -50,6 +51,12 @@ type Reader struct {
 	ownedReader *bufio.Reader
 	state       *state
 
+	// source is set when ownedReader buffers a seekable stream, so the
+	// reader can go back to an offset it has passed.
+	source        io.ReadSeeker
+	sourceBase    int64
+	backwardSeeks int
+
 	Exif Exif
 
 	afInfoDecodeOptions AFInfoDecodeOptions
@@ -79,6 +86,7 @@ func NewReader(l *slog.Logger, opts ...ReaderOption) *Reader {
 
 func (r *Reader) resetOffsets() {
 	r.po = 0
+	r.backwardSeeks = 0
 	r.exifLength = 0
 	r.firstIFDOffset = 0
 	r.tiffHeaderOffset = 0
@@ -306,9 +314,13 @@ func (r *Reader) setReader(reader io.Reader) {
 	br := tiffBufioReaderPool.Acquire(reader)
 	r.ownedReader = br
 	r.reader = br
+	if rs, ok := reader.(io.ReadSeeker); ok {
+		r.source = rs
+	}
 }
 
 func (r *Reader) releaseOwnedReader() {
+	r.source = nil
 	if r.ownedReader == nil {
 		return
 	}
@@ -357,14 +369,18 @@ func (r *Reader) decodeRootIFD(reader io.Reader, header meta.ExifHeader, resetEx
 	}
 	if positioned {
 		r.po = header.FirstIfdOffset
-	} else if err = r.discard(int(header.FirstIfdOffset)); err != nil {
-		if r.WarnEnabled() {
-			r.readerLogContext(r.Warn(3)).
-				Err(err).
-				Object("header", header).
-				Msg("failed seeking to root ifd")
+	}
+	r.setSourceBase()
+	if !positioned {
+		if err = r.discard(int(header.FirstIfdOffset)); err != nil {
+			if r.WarnEnabled() {
+				r.readerLogContext(r.Warn(3)).
+					Err(err).
+					Object("header", header).
+					Msg("failed seeking to root ifd")
+			}
+			return err
 		}
-		return err
 	}
 	root, ok := r.rootDirectory(header)
 	if !ok {

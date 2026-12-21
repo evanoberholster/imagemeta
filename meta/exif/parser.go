@@ -34,7 +34,7 @@ func tagFromBuffer(directory tag.Directory, buf []byte) (tag.Entry, error) {
 
 // addTag appends a tag to parser state while preserving parse order constraints.
 func (r *Reader) addTag(t tag.Entry) {
-	if t.IfdType != tag.MakerNoteIFD && t.ValueOffset < r.po && t.ID != tag.TagMakerNote {
+	if t.IfdType != tag.MakerNoteIFD && t.ValueOffset < r.po && t.ID != tag.TagMakerNote && !r.canSeekBack() {
 		if r.WarnEnabled() {
 			r.warnTagAdd(t, "ignoring reverse-offset tag")
 		}
